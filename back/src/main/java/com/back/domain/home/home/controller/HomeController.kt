@@ -1,46 +1,44 @@
-package com.back.domain.home.home.controller;
+package com.back.domain.home.home.controller
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpSession;
-import lombok.SneakyThrows;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.net.InetAddress;
-import java.util.Collections;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import static java.net.InetAddress.getLocalHost;
-import static org.springframework.http.MediaType.TEXT_HTML_VALUE;
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.servlet.http.HttpSession
+import lombok.SneakyThrows
+import org.springframework.http.MediaType
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RestController
+import java.net.InetAddress
+import java.util.*
+import java.util.function.Function
+import java.util.stream.Collectors
 
 @RestController
 @Tag(name = "HomeController", description = "홈 컨트롤러")
-public class HomeController {
+class HomeController {
     @SneakyThrows
-    @GetMapping(produces = TEXT_HTML_VALUE)
+    @GetMapping(produces = [MediaType.TEXT_HTML_VALUE])
     @Operation(summary = "메인 페이지")
-    public String main() {
-        InetAddress localHost = getLocalHost();
+    fun main(): String {
+        val localHost = InetAddress.getLocalHost()
 
         return """
-                <h1>API 서버</h1>
-                <p>Host Name: %s</p>
-                <p>Host Address: %s</p>
-                <div>
-                    <a href="/swagger-ui/index.html">API 문서로 이동</a>
-                </div>
-                """.formatted(localHost.getHostName(), localHost.getHostAddress());
+                |<h1>API 서버</h1>
+                |<p>Host Name: ${localHost.hostName}</p>
+                |<p>Host Address: ${localHost.hostAddress}</p>
+                |<div>
+                |    <a href="/swagger-ui/index.html">API 문서로 이동</a>
+                |</div>
+                """.trimMargin()
     }
 
     @GetMapping("/session")
     @Operation(summary = "세션 확인")
-    public Map<String, Object> session(HttpSession session) {
+    fun session(session: HttpSession): MutableMap<String, Any> {
         return Collections.list(session.getAttributeNames()).stream()
-                .collect(Collectors.toMap(
-                        name -> name,
-                        session::getAttribute
-                ));
+            .collect(
+                Collectors.toMap(
+                    Function { name: String? -> name },
+                    Function { name: String? -> session.getAttribute(name) }
+                ))
     }
 }
